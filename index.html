@@ -90,6 +90,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .up .pick{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border:1px dashed var(--mut);border-radius:10px;cursor:pointer;font-size:15px}
 .up input{position:absolute;width:1px;height:1px;opacity:0}
 .up .clear{border:0;background:none;color:var(--acc);cursor:pointer;min-height:44px;font-size:14px}
+.up .aname{font-size:14px;color:var(--mut);word-break:break-all;flex:1 1 140px}
 .up img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .chk{display:flex;gap:10px;align-items:center;min-height:44px;font-size:15px}
 .chk input{width:20px;height:20px;accent-color:var(--navy)}
@@ -2321,6 +2322,14 @@ function field(host,obj,[k,label,type],onChange,scope='x'){const w=document.crea
   pick.onclick=()=>inp.click();pick.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
   inp.onchange=async()=>{const f=inp.files[0];if(!f)return;try{const bmp=await createImageBitmap(f);obj[k]=bmp;obj[k+'_url']=URL.createObjectURL(f);idb.put(scope+'.'+k,f);show();onChange();}catch(e){$('#st').textContent='Gambar tidak bisa dibaca. Coba file JPG atau PNG.';}inp.value='';};
   clr.onclick=()=>{obj[k]=null;idb.del(scope+'.'+k);show();onChange();};show();}
+ else if(type==='audio'){w.innerHTML=`<label for="${id}"></label><div class="up"><span class="pick" tabindex="0" role="button">Pilih file suara</span><input type="file" accept="audio/*" id="${id}"><span class="aname"></span><button type="button" class="clear" hidden>Hapus</button></div>`;
+  w.querySelector('label').textContent=label;const inp=w.querySelector('input'),pick=w.querySelector('.pick'),nm=w.querySelector('.aname'),clr=w.querySelector('.clear');
+  const show=()=>{const has=!!obj[k];clr.hidden=!has;pick.textContent=has?'Ganti suara':'Pilih file suara';nm.textContent=has?(obj[k+'_name']||'suara'):'';};
+  pick.onclick=()=>inp.click();pick.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();inp.click();}};
+  inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;if(f.size>40e6){$('#st').textContent='File suara terlalu besar (maksimal 40 MB).';return;}
+   try{const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();await ac.decodeAudioData(await f.arrayBuffer());ac.close();}catch(e){$('#st').textContent='File suara tidak bisa dibaca. Coba file MP3, WAV, M4A, atau OGG.';return;}
+   obj[k]=f;obj[k+'_name']=f.name;idb.put(scope+'.'+k,f);show();onChange();};
+  clr.onclick=()=>{obj[k]=null;obj[k+'_name']='';idb.del(scope+'.'+k);show();onChange();};show();}
  else if(Array.isArray(type)){const el=document.createElement('select');el.id=id;type.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;el.appendChild(o);});el.value=obj[k]||type[0][0];el.onchange=()=>{obj[k]=el.value;onChange();};const lb=document.createElement('label');lb.htmlFor=id;lb.textContent=label;w.append(lb,el);}
  else if(type==='check'){w.innerHTML=`<label class="chk"><input type="checkbox"> <span></span></label>`;w.querySelector('span').textContent=label;const c=w.querySelector('input');c.checked=!!obj[k];c.onchange=()=>{obj[k]=c.checked;onChange();};}
  else{const el=document.createElement(type==='area'?'textarea':'input');if(type!=='area')el.type='text';el.id=id;el.value=obj[k]??'';el.oninput=()=>{obj[k]=el.value;onChange();};
@@ -2330,6 +2339,8 @@ const changed=()=>{dirty=true;persist();};
 function syncPal(){document.querySelectorAll('#palseg button').forEach(b=>b.setAttribute('aria-pressed',String((D.warna||'bki')===b.dataset.w)));}
 document.querySelectorAll('#palseg button').forEach(b=>b.onclick=()=>{const n=b.dataset.w,o=D.warna||'bki';if(n==='biru'&&o!=='biru'){D.polaPrev=D.pola;D.pola='tanpa';}else if(o==='biru'&&n!=='biru'&&D.polaPrev){D.pola=D.polaPrev;D.polaPrev=null;}D.warna=n;syncPal();changed();const g=$('#gfields');g.innerHTML='';GF.forEach(f=>field(g,D,f,changed,'D'));});
 function buildFields(){$('#sheetTitle').textContent='Isi: '+cur.name;const h=$('#fields');h.innerHTML='';cur.fields.forEach(f=>{const g=f[3]==='g';field(h,g?D:ST[cur.id],f,changed,g?'D':cur.id);});
+ {const SA=ST[cur.id];field(h,SA,['aud','Suara (opsional)','audio'],()=>{changed();buildFields();},cur.id);
+  if(SA.aud){field(h,SA,['audVol','Volume suara',[['1','Penuh'],['0.6','Sedang'],['0.3','Pelan']]],changed,cur.id);field(h,SA,['audLoop','Ulangi suara jika lebih pendek dari bumper','check'],changed,cur.id);}}
  field(h,cur,['name','Nama bumper (untuk daftar dan nama file)','text'],()=>{persist();buildList();$('#sheetTitle').textContent='Isi: '+cur.name;});
  const ac=$('#acts');ac.innerHTML='';const ix=SCENES.indexOf(cur);let armed=0;
  const mk=(txt,fn,cls)=>{const b=document.createElement('button');b.type='button';b.textContent=txt;if(cls)b.className=cls;b.onclick=fn;ac.appendChild(b);return b;};
@@ -2348,7 +2359,17 @@ function buildMode(){const m=$('#mode'),S=ST[cur.id];m.innerHTML='';
 $('#play').onclick=()=>setPlay(!playing);
 $('#scrub').oninput=e=>{pos=+e.target.value;setPlay(false);dirty=true;};
 document.addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select'))return;if(e.code==='Space'){e.preventDefault();setPlay(!playing);}});
-function tick(now){const d=dur(cur);if(playing){pos+=(now-last)/1000;if(pos>=d)pos%=d;dirty=true;}last=now;
+const AU=new Audio();AU.preload='auto';let auB=null,auUrl=null,auTry=0;
+function audioSync(now){const S=ST[cur.id],b=S&&S.aud;
+ if(!b){if(auB){AU.pause();AU.removeAttribute('src');AU.load();if(auUrl)URL.revokeObjectURL(auUrl);auB=null;auUrl=null;}return;}
+ if(auB!==b){if(auUrl)URL.revokeObjectURL(auUrl);auUrl=URL.createObjectURL(b);AU.src=auUrl;auB=b;}
+ const d=dur(cur),loopMode=cur.loop&&S.mode==='loop',vol=parseFloat(S.audVol||1)||1,ad=AU.duration;let tgt=pos;
+ if(isFinite(ad)&&ad>0){if(S.audLoop)tgt=pos%ad;else if(pos>=ad)tgt=-1;}
+ AU.volume=Math.max(0,Math.min(1,vol*(loopMode?1:Math.max(0,Math.min(1,d-pos)))));
+ if(!playing||tgt<0){if(!AU.paused)AU.pause();if(tgt>=0&&Math.abs(AU.currentTime-tgt)>.05){try{AU.currentTime=tgt;}catch(e){}}return;}
+ if(Math.abs(AU.currentTime-tgt)>.35){try{AU.currentTime=tgt;}catch(e){}}
+ if(AU.paused&&now-auTry>600){auTry=now;AU.play().catch(()=>{});}}
+function tick(now){const d=dur(cur);try{audioSync(now);}catch(e){}if(playing){pos+=(now-last)/1000;if(pos>=d)pos%=d;dirty=true;}last=now;
  if(ready&&dirty){render(pctx,cur,pos,pv.width/W);dirty=false;const sc=$('#scrub');sc.max=d;sc.value=pos;$('#tm').textContent=fmt(pos)+' / '+fmt(d);}
  requestAnimationFrame(tick);}
 $('#reset').onclick=()=>{Object.assign(D,GDEF);SCENES.forEach(sc=>Object.assign(ST[sc.id],sc.def));persist();buildFields();dirty=true;$('#st').textContent='Teks dikembalikan ke awal. Gambar yang diunggah tetap.';};
@@ -2359,13 +2380,25 @@ function resetOut(){const im=$('#outImg');if(im.src){URL.revokeObjectURL(im.src)
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 async function pickCodec(){if(!('VideoEncoder' in window)||!window.Mp4Muxer)return null;
  for(const codec of['avc1.640028','avc1.4d0028','avc1.42002a']){try{const r=await VideoEncoder.isConfigSupported({codec,width:W,height:H,bitrate:8e6,framerate:FPS});if(r.supported)return codec;}catch(e){}}return null;}
+async function pickAudioCodec(){if(!window.AudioEncoder||!window.AudioData)return null;
+ for(const [c,m] of [['mp4a.40.2','aac'],['opus','opus']]){try{const r=await AudioEncoder.isConfigSupported({codec:c,sampleRate:48000,numberOfChannels:2,bitrate:128000});if(r.supported)return {c,m};}catch(e){}}return null;}
+async function mixAudio(S,d,loopMode){const AC=window.OfflineAudioContext||window.webkitOfflineAudioContext,ac=new AC(2,Math.ceil(48000*d),48000);
+ const buf=await ac.decodeAudioData(await S.aud.arrayBuffer()),src=ac.createBufferSource();src.buffer=buf;src.loop=!!S.audLoop;
+ const g=ac.createGain(),vol=parseFloat(S.audVol||1)||1;g.gain.setValueAtTime(vol,0);if(!loopMode&&d>1.5){g.gain.setValueAtTime(vol,d-1);g.gain.linearRampToValueAtTime(0,d);}
+ src.connect(g);g.connect(ac.destination);src.start(0);return ac.startRendering();}
 async function encodeMp4(sc,codec,prog){const d=dur(sc),N=Math.round(d*FPS),cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
- const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:FPS},fastStart:'in-memory'});
+ const S=ST[sc.id];let ac=null,note='';if(S&&S.aud){ac=await pickAudioCodec();if(!ac)note='Browser ini belum bisa menyisipkan suara ke MP4, jadi video dibuat tanpa suara.';}
+ const muxer=new Mp4Muxer.Muxer({target:new Mp4Muxer.ArrayBufferTarget(),video:{codec:'avc',width:W,height:H,frameRate:FPS},audio:ac?{codec:ac.m,numberOfChannels:2,sampleRate:48000}:undefined,fastStart:'in-memory'});
+ if(ac){const buf=await mixAudio(S,d,sc.loop&&S.mode==='loop');let aerr=null;const ae=new AudioEncoder({output:(c,m)=>muxer.addAudioChunk(c,m),error:e=>{aerr=e;}});ae.configure({codec:ac.c,sampleRate:48000,numberOfChannels:2,bitrate:128000});
+  const L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L,n=buf.length,step=4800;
+  for(let o=0;o<n;o+=step){if(aerr)throw aerr;const m=Math.min(step,n-o),data=new Float32Array(m*2);data.set(L.subarray(o,o+m),0);data.set(R.subarray(o,o+m),m);
+   const ad=new AudioData({format:'f32-planar',sampleRate:48000,numberOfFrames:m,numberOfChannels:2,timestamp:Math.round(o*1e6/48000),data});ae.encode(ad);ad.close();while(ae.encodeQueueSize>20)await sleep(2);}
+  await ae.flush();if(aerr)throw aerr;}
  let err=null;const enc=new VideoEncoder({output:(c,m)=>muxer.addVideoChunk(c,m),error:e=>{err=e;}});
  enc.configure({codec,width:W,height:H,bitrate:8e6,framerate:FPS});
  for(let i=0;i<N;i++){if(err)throw err;render(ctx,sc,i/FPS);const f=new VideoFrame(cv,{timestamp:Math.round(i*1e6/FPS),duration:Math.round(1e6/FPS)});enc.encode(f,{keyFrame:i%60===0});f.close();
   while(enc.encodeQueueSize>6)await sleep(4);if(i%10===0){prog(i/N);await sleep(0);}}
- await enc.flush();if(err)throw err;muxer.finalize();prog(1);return {blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),ext:'mp4'};}
+ await enc.flush();if(err)throw err;muxer.finalize();prog(1);return {blob:new Blob([muxer.target.buffer],{type:'video/mp4'}),ext:'mp4',note};}
 async function recordRealtime(sc,prog){const d=dur(sc),cv=document.createElement('canvas');cv.width=W;cv.height=H;const ctx=cv.getContext('2d');
  const types=['video/mp4;codecs=avc1','video/webm;codecs=vp9','video/webm'];const type=types.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t));if(!type)throw new Error('norec');
  render(ctx,sc,0);const rec=new MediaRecorder(cv.captureStream(FPS),{mimeType:type,videoBitsPerSecond:8e6});const parts=[];rec.ondataavailable=e=>e.data.size&&parts.push(e.data);
@@ -2383,9 +2416,9 @@ $('#again').onclick=offer;
 $('#go').onclick=async()=>{const go=$('#go'),st=$('#st'),bar=$('#barI');if(!ready)return;resetOut();go.disabled=true;const was=playing;setPlay(false);
  const sc=cur,idx=SCENES.indexOf(sc)+1,prog=p=>{bar.style.width=(p*100).toFixed(1)+'%';st.textContent='Membuat video… '+Math.round(p*100)+'%';};
  try{const codec=await pickCodec();let r;
-  if(codec)r=await encodeMp4(sc,codec,prog);else{st.textContent='Browser ini merekam secara langsung, jadi butuh waktu sepanjang videonya.';r=await recordRealtime(sc,prog);}
+  if(codec)r=await encodeMp4(sc,codec,prog);else{st.textContent='Browser ini merekam secara langsung, jadi butuh waktu sepanjang videonya.';r=await recordRealtime(sc,prog);if(ST[sc.id].aud)r.note='Perekaman langsung tidak menyertakan suara.';}
   lastFile={blob:r.blob,name:`Bumper ${String(idx).padStart(2,'0')} ${sc.name.replace(/[^\p{L}\p{N} ._-]/gu,'')}.${r.ext}`};
-  st.textContent='Video selesai ('+(r.blob.size/1048576).toFixed(1)+' MB).';await offer();}
+  st.textContent='Video selesai ('+(r.blob.size/1048576).toFixed(1)+' MB).';await offer();if(r.note)st.textContent+=' '+r.note;}
  catch(e){st.textContent='Gagal membuat video di browser ini. Coba Chrome atau Edge versi terbaru di komputer.';console.error(e);}
  go.disabled=false;if(was)setPlay(true);};
 $('#png').onclick=async()=>{const st=$('#st');if(!ready)return;resetOut();const sc=cur,idx=SCENES.indexOf(sc)+1,v=pos;setPlay(false);
@@ -2399,7 +2432,8 @@ const idb=(()=>{let db=null;const open=()=>new Promise(r=>{try{const q=indexedDB
  const run=async(m,fn)=>{try{db=db||await open();if(!db)return null;return await new Promise(res=>{const tx=db.transaction('i',m);const rq=fn(tx.objectStore('i'));tx.oncomplete=()=>res(rq&&rq.result);tx.onerror=()=>res(null);tx.onabort=()=>res(null);});}catch(e){return null;}};
  return {put:(k,b)=>run('readwrite',s=>s.put(b,k)),del:k=>run('readwrite',s=>s.delete(k)),get:k=>run('readonly',s=>s.get(k)),clear:()=>run('readwrite',s=>s.clear())};})();
 const restore=async()=>{const seen=new Set();for(const sc of SCENES)for(const f of sc.fields){if(f[2]!=='image')continue;const g=f[3]==='g',o=g?D:ST[sc.id],key=(g?'D':sc.id)+'.'+f[0];if(seen.has(key))continue;seen.add(key);
-  const b=await idb.get(key);if(b instanceof Blob){try{o[f[0]]=await createImageBitmap(b);o[f[0]+'_url']=URL.createObjectURL(b);}catch(e){}}}buildFields();dirty=true;};
+  const b=await idb.get(key);if(b instanceof Blob){try{o[f[0]]=await createImageBitmap(b);o[f[0]+'_url']=URL.createObjectURL(b);}catch(e){}}}
+ for(const sc of SCENES){const b=await idb.get(sc.id+'.aud');if(b instanceof Blob&&ST[sc.id])ST[sc.id].aud=b;}buildFields();dirty=true;};
 
 const scr=document.querySelector('.screen');
 function fsToggle(){if(document.fullscreenElement)document.exitFullscreen();else if(scr.requestFullscreen)scr.requestFullscreen().catch(()=>{$('#modenote').textContent='Browser menolak layar penuh di sini. Coba buka editor di tab sendiri.';});else $('#modenote').textContent='Browser ini tidak mendukung layar penuh.';}
@@ -2412,7 +2446,7 @@ $('#restart').onclick=()=>{pos=0;setPlay(true);dirty=true;};
 $('#save').onclick=()=>{const ok=persist(),b=$('#save');b.textContent=ok?'Tersimpan ✓':'Gagal menyimpan';setTimeout(()=>{b.textContent='Simpan perubahan';},1600);};
 function moveScene(d){const i=SCENES.indexOf(cur),j=i+d;if(j<0||j>=SCENES.length)return;[SCENES[i],SCENES[j]]=[SCENES[j],SCENES[i]];persist();buildList();buildFields();}
 function removeScene(){if(SCENES.length<=1){$('#st').textContent='Minimal harus ada satu bumper.';return;}const i=SCENES.indexOf(cur);
- cur.fields.forEach(f=>{if(f[2]==='image'&&f[3]!=='g')idb.del(cur.id+'.'+f[0]);});delete ST[cur.id];SCENES.splice(i,1);cur=SCENES[Math.min(i,SCENES.length-1)];pos=0;persist();buildList();buildFields();buildMode();dirty=true;}
+ cur.fields.forEach(f=>{if(f[2]==='image'&&f[3]!=='g')idb.del(cur.id+'.'+f[0]);});idb.del(cur.id+'.aud');delete ST[cur.id];SCENES.splice(i,1);cur=SCENES[Math.min(i,SCENES.length-1)];pos=0;persist();buildList();buildFields();buildMode();dirty=true;}
 function addScene(kind){let sc;
  if(kind==='sambutan'){let n=Math.max(0,...SCENES.filter(x=>x.kind==='sambutan').map(x=>x.n||0))+1;while(SCENES.some(x=>x.id==='s'+n))n++;sc=mkScene('sambutan','s'+n,n);}
  else{const tpl=BASE.find(b=>b.kind===kind);if(!tpl)return;const cnt=SCENES.filter(x=>x.kind===kind).length;sc=mkScene(kind,kind+'_'+Date.now().toString(36),0,cnt?tpl.name+' '+(cnt+1):tpl.name);}
@@ -2435,7 +2469,7 @@ async function shrink(b){try{const bm=await createImageBitmap(b),m=Math.max(bm.w
  return await new Promise(r=>c.toBlob(x=>r(x||b),b.type==='image/png'?'image/png':'image/jpeg',.88));}catch(e){return b;}}
 const b2u=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(b);});
 async function buildExport(){const S={};for(const id in ST)S[id]=plain(ST[id]);const images={};
- for(const key of imgKeys()){const b=await idb.get(key);if(b instanceof Blob){const sb=await shrink(b);images[key]=await b2u(sb);}}
+ for(const key of imgKeys().concat(SCENES.map(sc=>sc.id+'.aud'))){const b=await idb.get(key);if(b instanceof Blob){const sb=key.endsWith('.aud')?b:await shrink(b);images[key]=await b2u(sb);}}
  return {app:'bumper-proper',v:1,saved:new Date().toISOString(),D:plain(D),S,L:SCENES.map(sc=>({id:sc.id,kind:sc.kind,n:sc.n,name:sc.name})),images};}
 async function applyImport(o){if(!o||o.app!=='bumper-proper'||!o.D||!o.S)throw new Error('format');
  for(const k of Object.keys(D))delete D[k];Object.assign(D,GDEF,o.D);
@@ -2453,7 +2487,7 @@ $('#impo').onclick=()=>$('#impf').click();
 $('#impf').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const t=$('#iost');t.textContent='Memuat…';
  try{const o=JSON.parse(await f.text());await applyImport(o);t.textContent='Pengaturan dimuat: '+SCENES.length+' bumper dari file '+f.name+'.';}
  catch(err){t.textContent='File ini bukan file pengaturan editor ini, atau rusak. Isi editor tidak diubah.';console.error(err);}};
-window.__bumper={idb,buildExport,applyImport,add:addScene,remove:removeScene,BASE,SCENES,ST,D,render,dur,pickCodec,encodeMp4,setCur:i=>{cur=SCENES[i];buildList();buildFields();buildMode();dirty=true;}};
+window.__bumper={AU,idb,buildExport,applyImport,add:addScene,remove:removeScene,BASE,SCENES,ST,D,render,dur,pickCodec,encodeMp4,setCur:i=>{cur=SCENES[i];buildList();buildFields();buildMode();dirty=true;}};
 }
 </script>
 </body></html>
