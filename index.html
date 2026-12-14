@@ -2128,7 +2128,7 @@ function img(k,x,y,w,h){const im=IMG[k];if(!im)return;if(w==null)w=h*im.naturalW
 function rr(x,y,w,h,r){X.beginPath();if(X.roundRect)X.roundRect(x,y,w,h,r);else X.rect(x,y,w,h);X.fill();}
 function cover(im,x,y,w,h){const s=Math.max(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;X.save();X.beginPath();X.rect(x,y,w,h);X.clip();X.drawImage(im,x+(w-iw)/2,y+(h-ih)/2,iw,ih);X.restore();}
 function cutout(im,lbl){const bx=1130,bw=740,by=170,bh=910;
- if(im){const k=Math.min(bw/im.width,bh/im.height),w=im.width*k,h=im.height*k;X.save();X.shadowColor='rgba(0,24,56,.45)';X.shadowBlur=48;X.shadowOffsetX=-8;X.shadowOffsetY=18;X.drawImage(im,bx+(bw-w)/2,by+bh-h,w,h);X.restore();return;}
+ if(im){const k=Math.min(bw/im.width,bh/im.height),w=im.width*k,h=im.height*k;{const dx=bx+(bw-w)/2,dy=by+bh-h,R=RS||1;X.save();[['rgba(0,28,66,.5)',80,-16,24],['rgba(0,20,50,.5)',24,-7,10]].forEach(([c,bl,ox,oy])=>{X.shadowColor=c;X.shadowBlur=bl*R;X.shadowOffsetX=ox*R;X.shadowOffsetY=oy*R;X.drawImage(im,dx,dy,w,h);});X.restore();}return;}
  X.save();X.globalAlpha*=.14;X.fillStyle=C.navy;X.beginPath();X.arc(1500,560,100,0,7);X.fill();X.fill(new Path2D('M1250 1080 C1250 820 1340 740 1500 740 C1660 740 1750 820 1750 1080Z'));X.restore();
  G(.45,0,0,()=>text(lbl,1502.7,930,{size:30,wt:700,ls:.18,align:'center',f:FD}));}
 function contain(im,cx,cy,w,h){const s=Math.min(w/im.width,h/im.height),iw=im.width*s,ih=im.height*s;X.drawImage(im,cx-iw/2,cy-ih/2,iw,ih);return [iw,ih];}
