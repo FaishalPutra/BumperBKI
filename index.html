@@ -2250,14 +2250,14 @@ function bukaVideo(t,D,S){t/=SLOW;
  const ring=1-P(t,4.3,1.1,E.inout);
  if(ring>.001){X.save();X.globalAlpha*=ring;X.translate(960,540);X.scale(1,.57);const g=X.createRadialGradient(0,0,0,0,0,1050);g.addColorStop(0,'#ffffff');g.addColorStop(.4,'#f5f9fd');g.addColorStop(.66,'#d4e5f3');g.addColorStop(.9,'#eef5fb');g.addColorStop(1,'#ffffff');X.fillStyle=g;X.fillRect(-1100,-1100,2200,2200);X.restore();}
  G(P(t,.3,1.2),0,0,()=>waveLines(t*.35));
- const yR=372,AR={d:1600/401,i:718/150,b:1200/780,p:560/256},IKY={d:'danantara',i:'idsurvey',b:'bki'},
+ const yR=350,AR={d:1600/401,i:718/150,b:1200/780,p:560/256},IKY={d:'danantara',i:'idsurvey',b:'bki'},
   I={d:[162,yR-57,454],i:[824,yR-47,452],b:[1484,yR-90,276]},F={d:[105,68,238],i:[506,70,251],b:[918,41,135]},LB={d:'Logo Danantara',i:'Logo ID Survey',b:'Logo BKI'};
  const u=cl((t-.3)/2.4),zi=t<3.2?(.25+.75*(1-Math.pow(1-u,1.8))):1+.04*P(t,3.5,.9,E.inout),a0=P(t,.25,.8),p=P(t,4.1,1.1,x=>1-Math.pow(1-x,2.4)),sh=1-P(t,4.2,.8);
  const shd=(k)=>{if(sh>.01){X.shadowColor='rgba(0,30,70,'+(.22*sh*k).toFixed(3)+')';X.shadowBlur=22;X.shadowOffsetY=9;}};
  ['d','i','b'].forEach(k=>{const [x0,y0,w0]=I[k],[x1,y1,w1]=F[k],ar=AR[k],h0=w0/ar,h1=w1/ar,
   cx0=960+(x0+w0/2-960)*zi,cy0=yR+(y0+h0/2-yR)*zi,cx1=x1+w1/2,cy1=y1+h1/2,w=lerp(w0*zi,w1,p),h=w/ar,cx=lerp(cx0,cx1,p),cy=lerp(cy0,cy1,p);
   el('v.'+k,LB[k],()=>{if(!IMG[IKY[k]])return;X.save();X.globalAlpha*=a0;shd(1);X.drawImage(IMG[IKY[k]],cx-w/2,cy-h/2,w,h);X.restore();});});
- {const w0=560*zi,cx0=960,cy0=yR+(674-yR)*zi,w=lerp(w0,190,p),h=w/AR.p,cx=lerp(cx0,820,p),cy=lerp(cy0,205,p),al=a0*(1-P(t,4.2,.75));
+ {const w0=780*zi,cx0=960,cy0=yR+(655-yR)*zi,w=lerp(w0,190,p),h=w/AR.p,cx=lerp(cx0,820,p),cy=lerp(cy0,205,p),al=a0*(1-P(t,4.2,.75));
   if(al>.002)el('v.pi','Logo PROPER (intro)',()=>{if(!IMG.proper)return;X.save();X.globalAlpha*=al;shd(1);X.drawImage(IMG.proper,cx-w/2,cy-h/2,w,h);X.restore();});}
  el('foto','Foto samping',()=>photo(t,4.5,16,D.foto||IMG.gedung,1305,1010,true),[1010,0,1920,1080]);
  {const k=P(t,5.1,.9);if(k>0)el('v.pr','Logo PROPER',()=>{if(!IMG.proper)return;X.save();X.globalAlpha*=k;const g=X.createRadialGradient(1716,92,0,1716,92,200);g.addColorStop(0,'rgba(255,255,255,.9)');g.addColorStop(1,'rgba(255,255,255,0)');X.fillStyle=g;X.save();X.translate(1716,92);X.scale(1,.6);X.translate(-1716,-92);X.beginPath();X.arc(1716,92,200,0,7);X.fill();X.restore();X.drawImage(IMG.proper,1606,42,223,223*256/560);X.restore();});}
