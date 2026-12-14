@@ -2255,10 +2255,11 @@ function sambutan(n){const ix=(n-1)%3,nn=String(n).padStart(2,'0');return {
    G(P(t,1.3,.6),(1-P(t,1.3,.6))*30,0,()=>kick(S.label,lx,326,ac));
    G(P(t,1.45,.6),(1-P(t,1.45,.6))*30,0,()=>text(U(S.sub),lx,366,{size:fit(U(S.sub),58,700,0,700,FD),wt:700,f:FD}));});
   const NM=U(S.nama);let nz=104,nl=[NM];const NW=mw('nama',1060);setF(104,900,0,FD);if(tw(NM)>NW){nz=88;setF(nz,900,0,FD);nl=wrap(NM,NW);if(nl.length>2){nl=[NM];nz=fit(NM,104,900,0,NW,FD);}}
-  const JB=U(S.jabatan),CB=U(S.cabang||''),nh=nl.length*nz*1.05,cbh=CB?18+42*1.302:0;
-  let sz=48,ls;for(;sz>=34;sz-=2){setF(sz,600,0,FD);ls=wrap(JB,mw('jabatan',1040));if(HD?(Math.max(640,520+nh+26)+ls.length*sz*1.1+cbh<=950):(nh+26+ls.length*sz*1.1+cbh<=760))break;}
-  const top0=HD?520:590-(nh+26+ls.length*sz*1.1+cbh)/2,jt=HD?Math.max(640,top0+nh+26):top0+nh+26;
-  if(!HD&&S.kicker)el('kick','Label kecil',()=>G(P(t,1.3,.6),(1-P(t,1.3,.6))*-30,0,()=>kick(S.label,100,top0-72,C.orange)));
+  const JB=U(S.jabatan),CB=U(S.cabang||''),nh=nl.length*nz*1.05,cbh=CB?18+42*1.302:0,KB=!HD&&S.kicker&&S.kbig&&S.label&&String(S.label).trim(),TK=KB&&S.tk&&String(S.tk).trim(),BH=KB?(96*1.1+(TK?70*1.15+4:0)+34):0;
+  let sz=48,ls;for(;sz>=34;sz-=2){setF(sz,600,0,FD);ls=wrap(JB,mw('jabatan',1040));if(HD?(Math.max(640,520+nh+26)+ls.length*sz*1.1+cbh<=950):(nh+26+ls.length*sz*1.1+cbh+BH<=780))break;}
+  const top0=HD?520:590-(nh+26+ls.length*sz*1.1+cbh+BH)/2+BH,jt=HD?Math.max(640,top0+nh+26):top0+nh+26;
+  if(KB){const y0=top0-BH;el('kick','Label besar',()=>G(P(t,1.0,.7),(1-P(t,1.0,.7))*-40,0,()=>text(U(S.label),96,y0,{size:96,wt:900,ls:.04,c:C.orange,f:FD,lh:1.1})));if(TK)el('tk','Ucapan terima kasih',()=>G(P(t,1.4,.7),(1-P(t,1.4,.7))*-30,0,()=>text(U(S.tk),98,y0+96*1.1+4,{size:70,wt:800,c:C.navy,f:FD,lh:1.15})));}
+  else if(!HD&&S.kicker)el('kick','Label kecil',()=>G(P(t,1.3,.6),(1-P(t,1.3,.6))*-30,0,()=>kick(S.label,100,top0-72,C.orange)));
   el('nama','Nama narasumber',()=>rise(nl,96,top0,{size:nz,wt:900,lh:1.05,mode:'w',f:FD},t,1.8,.08,.8));
   {const [k,,dy]=fade(t,2.6);G(k,0,dy,()=>{el('jabatan','Jabatan / instansi',()=>ls.forEach((l,i)=>text(l,98,jt+i*sz*1.1,{size:sz,wt:600,lh:1.1,f:FD})));
    if(CB)el('cabang','Cabang BKI',()=>text(CB,98,jt+ls.length*sz*1.1+18,{size:fit(CB,42,700,0,1040,FD),wt:700,c:C.orange,f:FD}));});}
@@ -2285,10 +2286,10 @@ function timerScene(id,name,def){return {id,name,loop:true,fields:[['label','Lab
    X.save();X.rotate(mh*Math.PI/180);X.fillStyle=C.orange;rr(-6,-190,12,210,6);X.restore();
    X.fillStyle=C.gold;X.beginPath();X.arc(0,0,20,0,7);X.fill();},lerp(.7,1,kc),1460,400));
   foot(t,2.4,D);}};}
-function qrScene(id,name,def,dq){return {id,name,loop:true,
+function qrScene(id,name,def,dq,cx){return {id,name,loop:true,
  fields:[['qr','Gambar kode QR','image'],['judul','Judul'],['link','Tautan (di bawah QR)'],['scan','Garis pindai bergerak di atas QR','check']],def,
  draw(t,D,S){decor(DEC3,t,.7);hdr(t,.6);
-  const CX=960,qi=S.qr||(dq&&IMG[dq]);
+  const CX=cx||960,qi=S.qr||(dq&&IMG[dq]);
   el('judul','Judul',()=>rise([U(S.judul)],CX,150,{size:fit(U(S.judul),104,800,0,1000,FD),wt:800,lh:1,mode:'w',align:'center',f:FD},t,1.1,.1,.8));
   el('qr','Kode QR',()=>[[0,0,0],[480,0,90],[480,480,180],[0,480,270]].forEach(([x,y,r],i)=>{const k=P(t,1.2+i*.1,.7,E.inout);if(k<=0)return;X.save();X.translate(CX-240+x,290+y);X.rotate(r*Math.PI/180);X.fillStyle=NAV;X.fillRect(0,0,90*k,12);X.fillRect(0,0,12,90*k);X.restore();}));
   const kq=P(t,1.6,.8,E.back);el('qr','Kode QR',()=>G(P(t,1.6,.4),0,0,()=>{X.fillStyle='#fff';X.fillRect(CX-200,330,400,400);X.strokeStyle=C.navy+'1f';X.lineWidth=3;X.strokeRect(CX-198.5,331.5,397,397);
@@ -2447,13 +2448,13 @@ sambutan(1),sambutan(2),sambutan(3),
 timerScene('coffee','Coffee Break 15 Menit',{label:'Istirahat',judul:'Coffee Break',jam:'',kalimat:'Sesi akan dilanjutkan pukul'}),
 timerScene('ishoma1','Ishoma 1 Jam',{label:'Istirahat, sholat, makan',judul:'Ishoma',jam:'',kalimat:'Sesi akan dilanjutkan pukul'}),
 timerScene('ishoma2','Ishoma 30 Menit',{label:'Istirahat, sholat, makan',judul:'Ishoma',jam:'',kalimat:'Sesi akan dilanjutkan pukul'}),
-qrScene('pretest','Pre-Test',{judul:'Pre-Test',link:'https://tinyurl.com/Pretest-PROPER',scan:false},'qrpre'),
-qrScene('posttest','Post-Test',{judul:'Post-Test',link:'https://tinyurl.com/Posttest-PROPER',scan:false},'qrpost'),
+qrScene('pretest','Pre-Test',{judul:'Pre-Test',link:'https://tinyurl.com/Pretest-PROPER',scan:false},'qrpre',1100),
+qrScene('posttest','Post-Test',{judul:'Post-Test',link:'https://tinyurl.com/Posttest-PROPER',scan:false},'qrpost',1100),
 qrScene('absen1','Presensi Day 1',{judul:'Presensi Day 1',link:'https://tinyurl.com/ProperDay1',scan:false},'qrab1'),
 qrScene('absen2','Presensi Day 2',{judul:'Presensi Day 2',link:'https://tinyurl.com/ProperDay2',scan:false},'qrab2'),
 qrScene('absen3','Presensi Day 3',{judul:'Presensi Day 3',link:'https://tinyurl.com/ProperDay3',scan:false},'qrab3'),
-(()=>{const sc=sambutan(1);sc.id='penutupan';sc.name='Penutupan';sc.fields=sc.fields.map(f=>f[0]==='foto'?['foto','Foto narasumber (kosong = pakai foto Sambutan Narasumber 1)','image']:f);
- sc.def=Object.assign({},sc.def,{label:'Penutupan',sub:'Penutupan acara',kicker:true,head:false,jabatan:'Vice President CoE Energy',cabang:'PT BKI (Persero)'});const d0=sc.draw;sc.draw=(t,D,S)=>d0(t,D,S.foto?S:Object.assign({},S,{foto:(ST.s1||{}).foto}));return sc;})()
+(()=>{const sc=sambutan(1);sc.id='penutupan';sc.name='Penutupan';sc.fields=sc.fields.map(f=>f[0]==='foto'?['foto','Foto narasumber (kosong = pakai foto Sambutan Narasumber 1)','image']:f).concat([['kbig','Label besar (ukuran besar di atas nama)','check'],['tk','Ucapan di bawah label besar (opsional)']]);
+ sc.def=Object.assign({},sc.def,{label:'Penutupan',sub:'Penutupan acara',kicker:true,kbig:true,tk:'Terima Kasih',head:false,jabatan:'Vice President CoE Energy',cabang:'PT BKI (Persero)'});const d0=sc.draw;sc.draw=(t,D,S)=>d0(t,D,S.foto?S:Object.assign({},S,{foto:(ST.s1||{}).foto}));return sc;})()
 ];
 BASE.find(b=>b.id==='overview').draw=BASE.find(b=>b.id==='icebreak').draw;
 {const o=BASE.find(b=>b.id==='overview');BASE.splice(BASE.findIndex(b=>b.id==='penutupan')+1,0,Object.assign({},o,{id:'penutupanb',name:'Penutupan Biasa',def:{label:'Penutupan',judul:'Terima Kasih',sub:''},kind:'teks'}));}
