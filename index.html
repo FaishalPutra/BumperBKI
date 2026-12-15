@@ -2243,6 +2243,7 @@ function ilk(k,cx,cy){const N=C.navy,L='rgba(130,175,215,.4)',A=C.orange,Y=C.gol
  if(k===5){rb(-15,-36,30,48,3);X.fillStyle=N;[[-8,-28],[2,-28],[-8,-17],[2,-17],[-8,-6],[2,-6]].forEach(p=>X.fillRect(p[0],p[1],6,6));
   X.save();X.translate(0,22);X.rotate(.35);X.fillStyle=Y;rb(-32,-8,36,15,7);X.rotate(-.7);X.fillStyle='#fff';rb(-4,-8,36,15,7);X.restore();}
  if(k===6){rb(-32,4,13,26,2);rb(-14,-6,13,36,2);rb(4,-16,13,46,2);X.strokeStyle=A;X.lineWidth=5;X.beginPath();X.moveTo(-34,-8);X.lineTo(-12,-20);X.lineTo(0,-10);X.lineTo(26,-32);X.stroke();ln(26,-32,26,-19);ln(26,-32,13,-30);star(-30,-30,7,Y);}
+ if(k===7){rb(-34,-28,68,50,5);X.lineWidth=3;ln(-24,-16,10,-16);ln(-24,-6,2,-6);ln(-24,4,-6,4);X.fillStyle=Y;X.beginPath();X.arc(18,10,13,0,7);X.fill();X.stroke();X.fillStyle=A;X.beginPath();X.moveTo(10,21);X.lineTo(6,38);X.lineTo(15,32);X.lineTo(19,38);X.lineTo(22,21);X.closePath();X.fill();X.stroke();star(18,10,8,'#fff');}
  X.restore();}
 function footV(t,s,D){TK=1;try{footR(t,s,D,105,948);}finally{TK=.78;}}
 function bukaVideo(t,D,S){t/=SLOW;
@@ -2510,7 +2511,7 @@ sambutan(1),sambutan(2),sambutan(3),
   if(SB){const yy=y;const [k,,dy]=fade(t,2.7,.6);el('sub','Teks kecil',()=>G(k,0,dy,()=>text(SB,960,yy,{size:fit(SB,46,700,0,1500,FD),wt:700,c:C.orange,align:'center',lh:1.3,f:FD})));}
   foot(t,1.2,D);wipe(wk(t,0,1.1));}},
 {id:'aturan',name:'Aturan Bimtek',loop:true,fields:[['judul','Judul'],['isi','Daftar aturan (satu aturan per baris)','area'],['ikon','Tampilkan ikon','check']],
- def:{judul:'Aturan Bimtek PROPER',ikon:true,isi:['Peserta wajib mengikuti seluruh rangkaian Bimtek, termasuk pre test dan post test.','Kedua tes dikerjakan secara mandiri dan sungguh-sungguh.','Peserta diharapkan aktif bertanya, berdiskusi, dan mengerjakan tugas selama Bimtek.','Lima peserta dengan nilai akhir tertinggi akan menjadi Tim Champion PROPER.','Penilaian tidak hanya dari pre test, post test, dan kenaikan nilai, tetapi juga dari keaktifan peserta.','Tim Champion akan dilibatkan dalam proyek PROPER apabila ada pekerjaan di cabang-cabang komersial BKI.','Hasil Bimtek ditindaklanjuti sebagai plotting peningkatan kompetensi pada sub bidang PROPER, seperti AMDAL, LCA, dan lainnya.'].join('\n')},
+ def:{judul:'Aturan Bimtek PROPER',ikon:true,isi:['Peserta wajib mengikuti seluruh rangkaian Bimtek, termasuk pre test dan post test.','Kedua tes dikerjakan secara mandiri dan sungguh-sungguh.','Peserta diharapkan aktif bertanya, berdiskusi, dan mengerjakan tugas selama Bimtek.','Lima peserta dengan nilai akhir tertinggi akan menjadi Tim Champion PROPER.','Penilaian tidak hanya dari pre test, post test, dan kenaikan nilai, tetapi juga dari keaktifan peserta.','Tim Champion akan dilibatkan dalam proyek PROPER apabila ada pekerjaan di cabang-cabang komersial BKI.','Hasil Bimtek ditindaklanjuti sebagai plotting peningkatan kompetensi pada sub bidang PROPER, seperti AMDAL, LCA, dan lainnya.','Peserta harus memperoleh nilai akhir minimal 75 untuk mendapatkan sertifikat.'].join('\n')},
  draw(t,D,S){decor(DEC1,t,.7);hdr(t,.6);
   const T0=U(S.judul||''),ts=fit(T0,80,800,0,1250,FD);setF(ts,800,0,FD);const tww=tw(T0);
   el('judul','Judul',()=>rise([T0],960,190,{size:ts,wt:800,lh:1,mode:'c',align:'center',f:FD},t,1.0,.04,.8));
@@ -2525,7 +2526,7 @@ sambutan(1),sambutan(2),sambutan(3),
     X.save();X.shadowColor='rgba(0,34,72,.16)';X.shadowBlur=26;X.shadowOffsetY=8;X.fillStyle='#fff';rr(x,y,CW,h,26);X.restore();
     X.save();X.beginPath();if(X.roundRect)X.roundRect(x,y,CW,h,26);else X.rect(x,y,CW,h);X.clip();X.fillStyle=C.gold;X.fillRect(x,y,11,h);X.restore();
     G(P(t,st+.1,.2),0,0,()=>{X.fillStyle=C.navy;X.beginPath();X.arc(x+62,cy,28,0,7);X.fill();text(String(i+1),x+62,cy-15,{size:30,wt:800,c:'#fff',f:FD,align:'center',lh:1});},P(t,st+.1,.5,E.back),x+62,cy);
-    if(IK)G(P(t,st+.25,.2),0,Math.sin(t*Math.PI/3+i)*4,()=>ilk(i%7,x+144,cy),P(t,st+.25,.5,E.back),x+144,cy);
+    if(IK)G(P(t,st+.25,.2),0,Math.sin(t*Math.PI/3+i)*4,()=>ilk(i%8,x+144,cy),P(t,st+.25,.5,E.back),x+144,cy);
     const y0=cy-ls.length*sz*1.25/2;ls.forEach((l,j)=>text(l,x+tx,y0+j*sz*1.25,{size:sz,wt:600,lh:1.25,c:C.ink,f:FD}));}),[x,y,x+CW,y+h]);});
   foot(t,2.4,D);}},
 {id:'icebreak',name:'Ice Breaking',loop:true,fields:[['label','Label kecil'],['judul','Judul','area'],['sub','Teks pendukung (opsional)','area'],['ilus','Gambar',[['foto','Foto'],['ov','Ilustrasi buku dan lampu'],['ice','Ilustrasi obrolan dan balon'],['thx','Ilustrasi hati dan topi wisuda'],['none','Tanpa gambar']]],['foto','Foto (kosong = foto gedung BKI)','image']],def:{label:'Sesi',judul:'Ice Breaking',sub:'',ilus:'foto'},
@@ -2575,12 +2576,13 @@ if(Array.isArray(saved.L)&&saved.L.length&&(saved.m||0)<4){const add=['aturan','
 SCENES.forEach(x=>{if(/^Absen Day/.test(x.name||''))x.name=x.name.replace('Absen','Presensi');});
 if(Array.isArray(saved.L)&&saved.L.length&&(saved.m||0)<8){[['pretest','overview'],['posttest','umumkan'],['penutupanb','penutupan'],['absen1','overview'],['absen2','absen1'],['absen3','absen2']].forEach(([id,after])=>{if(SCENES.some(x=>x.id===id))return;let ix=SCENES.findIndex(x=>x.id===after);if(ix>=0)ix++;else{ix=SCENES.findIndex(x=>x.kind==='latar');if(ix<0)ix=SCENES.length;}SCENES.splice(ix,0,BASE.find(b=>b.id===id));});{const a=SCENES.findIndex(x=>x.id==='pretest'),b=SCENES.findIndex(x=>x.id==='posttest');if(a>=0&&b>=0&&a!==b-1){const [sc]=SCENES.splice(a,1);SCENES.splice(SCENES.findIndex(x=>x.id==='posttest'),0,sc);}}}
 if(Array.isArray(saved.L)&&saved.L.length&&(saved.m||0)<12){[['s1b','s1'],['s2b','s2'],['penutupanc','penutupan']].forEach(([id,after])=>{if(SCENES.some(x=>x.id===id))return;let ix=SCENES.findIndex(x=>x.id===after);if(ix>=0)ix++;else{ix=SCENES.findIndex(x=>x.kind==='latar');if(ix<0)ix=SCENES.length;}SCENES.splice(ix,0,BASE.find(b=>b.id===id));});}
+if(saved.S&&(saved.m||0)<13){const o=saved.S.aturan;if(o&&typeof o.isi==='string'&&o.isi.indexOf('75')<0)o.isi=o.isi.replace(/\s+$/,'')+'\nPeserta harus memperoleh nilai akhir minimal 75 untuk mendapatkan sertifikat.';}
 if(saved.S&&(saved.m||0)<11){const o=saved.S.aturan;if(o&&o.judul==='Aturan Bimtek')o.judul='Aturan Bimtek PROPER';}
 if(saved.S&&(saved.m||0)<10){const o=saved.S.penutupanb;if(o&&o.label==='Penutupan')o.label='';}
 if(saved.S&&(saved.m||0)<9){['icebreak','overview','penutupanb'].forEach(id=>{const o=saved.S[id];if(o&&(o.ilus==='ice'||o.ilus==='ov'||o.ilus==='thx'))o.ilus='foto';});}
 const ST={};const initState=sc=>{ST[sc.id]=Object.assign({mode:'intro',len:20},sc.def,(saved.S||{})[sc.id]||{});if(sc.id==='buka'&&ST[sc.id].sapaan==='Selamat datang di')ST[sc.id].sapaan='Selamat datang';const NN={s1:'R. Sapto Agung Pramusinto',s2:'Erwin Ernanto Hoesni'};if(NN[sc.id]&&ST[sc.id].nama==='Nama Narasumber '+sc.id.slice(1))ST[sc.id].nama=NN[sc.id];if(/^absen[123]$/.test(sc.id)&&/^Absen Day/i.test(ST[sc.id].judul||''))ST[sc.id].judul=ST[sc.id].judul.replace(/^Absen/i,'Presensi');if(sc.id==='penutupan'){const o=ST.penutupan;if(o.jabatan==='Jabatan Narasumber 1')o.jabatan='Vice President CoE Energy';if(o.cabang==='BKI Cabang Narasumber 1')o.cabang='PT BKI (Persero)';}};SCENES.forEach(initState);
 const plain=o=>{const r={};for(const k in o){const v=o[k];if((typeof v!=='object'||v===null)&&!k.endsWith('_url'))r[k]=v;}return r;};
-function persist(){let ok=true;try{const S={};for(const id in ST)S[id]=plain(ST[id]);localStorage.setItem(KEY,JSON.stringify({m:12,D:plain(D),S,L:SCENES.map(sc=>({id:sc.id,kind:sc.kind,n:sc.n,name:sc.name}))}));}catch(e){ok=false;}
+function persist(){let ok=true;try{const S={};for(const id in ST)S[id]=plain(ST[id]);localStorage.setItem(KEY,JSON.stringify({m:13,D:plain(D),S,L:SCENES.map(sc=>({id:sc.id,kind:sc.kind,n:sc.n,name:sc.name}))}));}catch(e){ok=false;}
  BBGEN++;try{edRefresh();}catch(e){}try{snapSoon();}catch(e){}const sv=document.getElementById('sv');if(sv)sv.textContent=ok?'Tersimpan di browser ini · '+new Date().toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'Penyimpanan browser tidak tersedia: isian tidak akan diingat setelah halaman ditutup.';return ok;}
 let cur=SCENES[0];
 const dur=sc=>sc.loop?(ST[sc.id].mode==='loop'?TL:ST[sc.id].len):sc.dur;
